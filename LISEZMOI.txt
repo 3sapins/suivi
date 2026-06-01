@@ -1,0 +1,108 @@
+═══════════════════════════════════════════════════════════
+PSPS Réseau Santé — Guide de déploiement Infomaniak
+Collège des Trois-Sapins
+═══════════════════════════════════════════════════════════
+
+FICHIERS FOURNIS
+────────────────
+├── setup.sql       ← Script SQL à exécuter UNE SEULE FOIS
+├── config.php      ← Configuration BD (à modifier)
+├── auth.php        ← Authentification (login/logout)
+├── api.php         ← API REST (toute la logique)
+├── app.php         ← Interface principale
+├── index.php       ← Page de connexion
+├── pv.php          ← Génération PV (belle mise en page)
+└── LISEZMOI.txt    ← Ce fichier
+
+DÉPLOIEMENT EN 4 ÉTAPES (30 min)
+──────────────────────────────────
+
+ÉTAPE 1 — Créer la base de données Infomaniak
+  → Manager Infomaniak → Hébergement → Bases de données MySQL
+  → Créer une nouvelle base (noter nom, user, password)
+  → Importer setup.sql via phpMyAdmin
+
+ÉTAPE 2 — Modifier config.php
+  Ouvrir config.php et renseigner :
+    define('DB_HOST', 'localhost');
+    define('DB_NAME', 'votre_base_psps');
+    define('DB_USER', 'votre_user');
+    define('DB_PASS', 'votre_password');
+
+ÉTAPE 3 — Uploader les fichiers
+  → FTP ou gestionnaire de fichiers Infomaniak
+  → Mettre tous les fichiers dans un dossier, ex: /psps/
+  → URL d'accès : https://votre-domaine.ch/psps/
+
+ÉTAPE 4 — Changer les mots de passe
+  Les comptes de démo ont tous le mot de passe "psps2026"
+  Pour changer, exécuter dans phpMyAdmin :
+  
+  UPDATE utilisateurs 
+  SET password = '$2y$10$...' 
+  WHERE login = 'a.rochon';
+  
+  Générer un hash avec PHP :
+  php -r "echo password_hash('NouveauMotDePasse', PASSWORD_DEFAULT);"
+
+COMPTES DE DÉMONSTRATION
+─────────────────────────
+Login         Mot de passe  Rôle
+a.rochon      psps2026      Médiateur
+l.muller      psps2026      Médiateur
+c.bernard     psps2026      Psychologue
+n.klein       psps2026      Infirmière
+i.moret       psps2026      Doyenne
+p.durand      psps2026      Enseignant
+
+DROITS D'ACCÈS PAR RÔLE
+────────────────────────
+Médiateur   : Voit tout sauf notes psy, infirmière, doyen
+              Peut créer situations, séances, planification
+Doyenne     : Voit tout sauf notes psy et infirmière
+              Voit ses propres notes de direction
+              Accès complet à toutes les situations
+Psychologue : Voit et écrit les notes psy (confidentielles)
+              Voit tout le reste sauf notes inf et doyen
+Infirmière  : Voit et écrit les notes infirmières (conf.)
+              Voit tout le reste sauf notes psy et doyen
+Enseignant  : Voit uniquement les situations marquées
+              "visible enseignant" (résumé + porteur)
+
+FONCTIONNALITÉS CLÉS
+─────────────────────
+✓ Login sécurisé avec sessions PHP
+✓ Tableau de bord personnalisé par rôle
+✓ Gestion situations élèves (CRUD complet)
+✓ Journal chronologique avec confidentialité
+✓ Actions prédéfinies (Convocation, Sanction, DGEJ, etc.)
+✓ RDV → bouton "Ajouter à Outlook" (lien direct)
+✓ Séances avec PV généré automatiquement
+✓ PV en belle mise en page (imprimable/PDF)
+✓ Planification annuelle avec export Outlook
+✓ Tâches synchronisées entre séances et tableau de bord
+✓ Solution C : tâches séance → tableau de bord
+
+SÉCURITÉ
+─────────
+- Sessions PHP sécurisées (HTTPOnly, SameSite)
+- Requêtes préparées (protection injection SQL)
+- Contrôle de rôle côté serveur (pas seulement JS)
+- Hachage des mots de passe (bcrypt)
+
+ÉVOLUTIONS FUTURES
+───────────────────
+- Ajouter .ics download (en complément du lien Outlook)
+- Notifications email (PHP mail / SMTP Infomaniak)
+- Export Excel des situations
+- Statistiques annuelles
+- Intégration Graph API (si CIPEO crée l'app registration)
+
+SUPPORT
+────────
+En cas de problème, vérifier :
+1. Les identifiants BD dans config.php
+2. Que setup.sql a bien été exécuté
+3. Que tous les fichiers sont dans le même dossier
+4. Les logs d'erreur PHP (Infomaniak → Logs)
+═══════════════════════════════════════════════════════════
